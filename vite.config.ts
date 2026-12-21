@@ -23,10 +23,11 @@ function offline(): Plugin {
       handler(_o, bundle) {
         const pub = readdirSync('public');
         const files = [...Object.keys(bundle).filter((f) => !/\.(map|woff)$/.test(f) && f !== 'index.html'), ...pub].sort();
-        const hash = createHash('sha256');
+        const worker = readFileSync('src/sw.template.js', 'utf8');
+        const hash = createHash('sha256').update(worker);
         for (const f of Object.values(bundle)) hash.update(f.type === 'chunk' ? f.code : f.source);
         for (const f of pub) hash.update(readFileSync(`public/${f}`));
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('src/sw.template.js', 'utf8').replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace("'__FILES__'", JSON.stringify(files)) });
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: worker.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace("'__FILES__'", JSON.stringify(files)) });
       },
     },
   };
