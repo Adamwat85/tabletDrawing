@@ -69,6 +69,7 @@ export function CutScreen({ book, d, reload }: { book: Book; d: Drawing; reload:
 
   useEffect(() => {
     if (!photo) { again(); return; }
+    setPhoto(null);
     const c = new CutoutClient();
     client.current = c;
     (async () => {

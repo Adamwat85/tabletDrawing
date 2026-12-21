@@ -7,7 +7,8 @@ export type Screen =
   | { s: 'name'; book?: string }
   | { s: 'book'; book: string; page?: number }
   | { s: 'pick'; book: string }
-  | { s: 'steps' | 'snap' | 'cut'; book: string; drawing: DrawingId }
+  | { s: 'steps'; book: string; drawing: DrawingId; step?: number }
+  | { s: 'snap' | 'cut'; book: string; drawing: DrawingId }
   | { s: 'play'; book: string; art: string; fresh?: number };
 
 function valid(v: unknown): v is Screen {

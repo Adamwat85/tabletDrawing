@@ -20,8 +20,10 @@ export function Pick({ book }: { book: string }) {
   );
 }
 
-export function Steps({ book, d }: { book: string; d: Drawing }) {
-  const [i, setI] = useState(0);
+/** The step is kept in the history, so coming back from the camera or reloading continues from the same place. */
+export function Steps({ book, d, start = 0 }: { book: string; d: Drawing; start?: number }) {
+  const i = Math.max(0, Math.min(d.steps.length - 1, Math.trunc(Number(start)) || 0));
+  const setI = (step: number) => go({ s: 'steps', book, drawing: d.id, step }, true);
   const [round, setRound] = useState(0);
   const last = d.steps.length - 1;
   return (

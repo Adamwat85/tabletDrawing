@@ -3,6 +3,7 @@ import { COVERS, type Book, NAME_MAX, cleanName, newBook } from '../book/model.t
 import { deleteBook, keepStorage, putBook } from '../storage/db.ts';
 import { go } from '../ui/nav.ts';
 import { Ask, Bar, Btn } from '../ui/parts.tsx';
+import { forgetArt } from '../ui/useArt.ts';
 
 export function MiniCover({ name, colour }: { name: string; colour: string }) {
   return (
@@ -38,7 +39,7 @@ export function Who({ books, reload }: { books: Book[]; reload: () => Promise<vo
           <p>כל הציורים שבספר יימחקו מהטאבלט, ואי אפשר להחזיר אותם.</p>
           <div class="row">
             <Btn kind="main" onClick={() => setDrop(null)}>לא, להשאיר</Btn>
-            <Btn kind="danger" icon="trash" onClick={async () => { await deleteBook(drop.id); setDrop(null); await reload(); }}>למחוק</Btn>
+            <Btn kind="danger" icon="trash" onClick={async () => { await deleteBook(drop.id); forgetArt(); setDrop(null); await reload(); }}>למחוק</Btn>
           </div>
         </Ask>
       )}

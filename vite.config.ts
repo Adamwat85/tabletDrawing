@@ -9,7 +9,11 @@ function security(): Plugin {
   return {
     name: 'csp',
     apply: 'build',
-    transformIndexHtml: { order: 'post', handler: (html) => html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`) },
+    transformIndexHtml: { order: 'post', handler: (html) => {
+      const mark = '<meta charset="utf-8" />';
+      if (!html.includes(mark)) throw new Error('No place for the security policy in index.html');
+      return html.replace(mark, `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+    } },
   };
 }
 

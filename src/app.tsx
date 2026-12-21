@@ -37,7 +37,7 @@ function App() {
     switch (screen.s) {
       case 'book': return <BookScreen key={book.id} book={book} start={screen.page} change={change} />;
       case 'pick': return <Pick book={book.id} />;
-      case 'steps': return <Steps key={screen.drawing} book={book.id} d={drawingById(screen.drawing)} />;
+      case 'steps': return <Steps key={screen.drawing} book={book.id} d={drawingById(screen.drawing)} start={screen.step} />;
       case 'snap': return <Snap book={book.id} d={drawingById(screen.drawing)} />;
       case 'cut': return <CutScreen book={book} d={drawingById(screen.drawing)} reload={reload} />;
       case 'play': return <Play key={screen.art} book={book} artId={screen.art} fresh={screen.fresh} />;

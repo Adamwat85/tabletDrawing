@@ -15,21 +15,28 @@ export function Snap({ book, d }: { book: string; d: Drawing }) {
   useEffect(() => {
     let stream: MediaStream | null = null;
     let live = true;
+    let asking = false;
+    let resumed = false;
     const stop = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
     const start = async () => {
-      if (stream || !live) return;
+      if (stream || asking || !live) return;
       if (!navigator.mediaDevices?.getUserMedia) { setCam('off'); return; }
+      asking = true;
       try {
         const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
-        if (!live) { s.getTracks().forEach((t) => t.stop()); return; }
+        // The child may have left, or switched to another app, while the permission question was open.
+        if (!live || document.hidden) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s;
         const v = video.current!;
         v.srcObject = s;
         await v.play();
         if (live) setCam('on');
-      } catch { if (live) setCam('off'); }
+      } catch { stop(); if (live) setCam('off'); } finally {
+        asking = false;
+        if (live && !stream && !document.hidden && resumed) { resumed = false; void start(); }
+      }
     };
-    const seen = () => { if (document.hidden) stop(); else void start(); };
+    const seen = () => { if (document.hidden) stop(); else { resumed = asking; void start(); } };
     void start();
     document.addEventListener('visibilitychange', seen);
     return () => { live = false; stop(); document.removeEventListener('visibilitychange', seen); };
